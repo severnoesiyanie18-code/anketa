@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анкетка</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#1f2430; --muted:#6b7280;
+    --line:#e3e6ef; --accent:#6c5ce7; --accent2:#00b894;
+    --warn:#e17055; --soft:#f0eefc;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    line-height:1.5; padding:24px 16px 80px;
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  h1{font-size:26px;margin:0 0 6px}
+  header p{color:var(--muted);margin:0;font-size:14px}
+  .bar{
+    position:sticky;top:0;z-index:10;display:flex;gap:8px;flex-wrap:wrap;
+    justify-content:center;padding:10px;margin:18px 0 22px;
+    background:rgba(246,247,251,.92);backdrop-filter:blur(6px);
+    border-radius:14px;border:1px solid var(--line);
+  }
+  button{
+    font:inherit;font-size:14px;padding:9px 16px;border-radius:10px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    cursor:pointer;transition:.15s;
+  }
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{opacity:.9;color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;box-shadow:0 1px 2px rgba(20,20,40,.04);
+  }
+  .card h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .card .hint{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .card.s{background:#f1fbf5;border-color:#c9ecdc}
+  .card.n{background:#f2f0ff;border-color:#ddd6ff}
+  .card.w{background:#fff8f2;border-color:#ffe0cc}
+  .card.t{background:#fff2f2;border-color:#ffd6d6}
+  .card.o{background:#f0f9ff;border-color:#cceaff}
+  .card.g{background:#fbf8f0;border-color:#efe4c8}
+  label.row{display:block;margin-bottom:10px}
+  label.row span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  textarea,input[type=text],input[type=date],input[type=time]{
+    width:100%;font:inherit;font-size:14px;padding:8px 10px;
+    border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);
+    resize:vertical;
+  }
+  textarea{min-height:56px}
+  textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  h2{font-size:19px;margin:34px 0 14px}
+  .check label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px}
+  .check input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+  .rules .card{margin-bottom:12px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+  .foot{margin-top:30px;text-align:center;color:var(--muted);font-size:12.5px}
+  .saved{font-size:13px;color:var(--accent2);align-self:center}
+  @media print{
+    body{background:#fff;padding:0;font-size:12px}
+    .bar,.foot{display:none!important}
+    .card{break-inside:avoid;box-shadow:none}
+    textarea{min-height:44px;border:none;border-bottom:1px solid #ccc;border-radius:0}
+    input{border:none;border-bottom:1px solid #ccc;border-radius:0}
+    h2{break-after:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>анкетка</h1>
+    <p>Заполняем каждый отдельно. Затем сравниваем — без критики, с интересом.</p>
+  </header>
+
+  <div class="bar">
+    <button class="primary" onclick="save()">💾 Сохранить</button>
+    <button onclick="window.print()">🖨 Печать / PDF</button>
+    <button onclick="download()">⬇ Скачать ответы</button>
+    <button onclick="clearAll()">↺ Очистить</button>
+    <span class="saved" id="saved"></span>
+  </div>
+
+  <!-- Данные пары -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="two">
+      <label class="row"><span>Имя</span><input type="text" data-k="name" placeholder="Ваше имя"></label>
+      <label class="row"><span>Дата</span><input type="date" data-k="date"></label>
+    </div>
+  </div>
+
+  <!-- SWOT -->
+  <h2>1. Таблица</h2>
+  <div class="grid">
+
+    <div class="card s">
+      <h3>💪 Сильные стороны</h3>
+      <p class="hint">Что у нас уже хорошо получается даже на расстоянии</p>
+      <textarea data-k="s1" placeholder="1…"></textarea><div style="height:8px"></div>
+      <textarea data-k="s2" placeholder="2…"></textarea><div style="height:8px"></div>
+      <textarea data-k="s3" placeholder="3…"></textarea>
+    </div>
+
+    <div class="card n">
+      <h3>🧩 Потребности от партнёра</h3>
+      <p class="hint">Без чего я чувствую себя нелюбимым(ой)</p>
+      <textarea data-k="n1" placeholder="1…"></textarea><div style="height:8px"></div>
+      <textarea data-k="n2" placeholder="2…"></textarea><div style="height:8px"></div>
+      <textarea data-k="n3" placeholder="3…"></textarea>
+    </div>
+
+    <div class="card g">
+      <h3>🌟 Пожелания к отношениям</h3>
+      <p class="hint">Чего хочется больше и к чему идём</p>
+      <textarea data-k="g1" placeholder="1…"></textarea><div style="height:8px"></div>
+      <textarea data-k="g2" placeholder="2…"></textarea><div style="height:8px"></div>
+      <textarea data-k="g3" placeholder="3…"></textarea>
+    </div>
+
+    <div class="card w">
+      <h3>⚠️ Слабые стороны / зоны роста</h3>
+      <p class="hint">Что нас ранит или где мы застреваем</p>
+      <textarea data-k="w1" placeholder="1…"></textarea><div style="height:8px"></div>
+      <textarea data-k="w2" placeholder="2…"></textarea><div style="height:8px"></div>
+      <textarea data-k="w3" placeholder="3…"></textarea>
+    </div>
+
+    <div class="card o">
+      <h3>🌱 Возможности</h3>
+      <p class="hint">Что может нас усилить</p>
+      <textarea data-k="o1" placeholder="1…"></textarea><div style="height:8px"></div>
+      <textarea data-k="o2" placeholder="2…"></textarea><div style="height:8px"></div>
+      <textarea data-k="o3" placeholder="3…"></textarea>
+    </div>
+
+    <div class="card t">
+      <h3>🔥 Угрозы</h3>
+      <p class="hint">Что снаружи может навредить</p>
+      <textarea data-k="t1" placeholder="1…"></textarea><div style="height:8px"></div>
+      <textarea data-k="t2" placeholder="2…"></textarea><div style="height:8px"></div>
+      <textarea data-k="t3" placeholder="3…"></textarea>
+    </div>
+
+  </div>
+
+  <!-- Чек-лист -->
+  <h2>2. Чек-лист пары на расстоянии</h2>
+  <div class="card check">
+    <label><input type="checkbox" data-k="c4"> Мы открыто говорим о страхах и тревогах</label>
+    <label><input type="checkbox" data-k="c5"> У нас есть совместные ритуалы (кино, игры, готовка, чтение)</label>
+    <label><input type="checkbox" data-k="c6"> Мы договорились, как ведём себя в конфликте</label>
+    <label><input type="checkbox" data-k="c8"> Мы понимаем, сколько денег уходит на поездки и связь</label>
+  </div>
+
+  <!-- Правила -->
+  <h2>3. Правила нашей пары на расстоянии</h2>
+  <div class="rules">
+
+    <div class="card">
+      <h3>📞 1. Связь</h3>
+      <label class="row"><span>Переписка в течение дня</span><input type="text" data-k="r1c" placeholder="да / нет / как получится + важно…"></label>
+      <label class="row"><span>Если занят(а) — предупреждаем</span><input type="text" data-k="r1d" placeholder="«Занят(а), вернусь в __:__»"></label>
+    </div>
+
+    <div class="card">
+      <h3>🔒 2. Границы и доверие</h3>
+      <label class="row"><span>Наши договорённости</span><textarea data-k="r3" placeholder="Например: не проверяем телефоны, но говорим, если тревожно…"></textarea></label>
+    </div>
+
+    <div class="card">
+      <h3>🤝 3. Конфликты</h3>
+      <label class="row"><span>выясняем сразу</span><input type="text" data-k="r4a" placeholder="уточнить…"></label>
+      <label class="row"><span>Запрещённые фразы</span><input type="text" data-k="r4b"></label>
+      <label class="row"><span>Пауза при затяжном конфликте</span><input type="text" data-k="r4c" placeholder="возвращаемся в течение __ часов"></label>
+    </div>
+
+    <div class="card">
+      <h3>💜 4. Поддержка</h3>
+      <label class="row"><span>«Проверка отношений» раз в…</span><input type="text" data-k="r6a" placeholder="например, 2 недели"></label>
+      <label class="row"><span>Кодовая фраза «мне нужна поддержка»</span><input type="text" data-k="r6b"></label>
+    </div>
+
+  </div>
+
+  <div class="foot">Данные хранятся только в вашем браузере. Ничего никуда не отправляется.</div>
+</div>
+
+<script>
+const KEY = "para_anketa_v2";
+const fields = [...document.querySelectorAll("[data-k]")];
+
+function collect(){
+  const data = {};
+  fields.forEach(el=>{
+    data[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  return data;
+}
+function apply(data){
+  fields.forEach(el=>{
+    if(!(el.dataset.k in data)) return;
+    if(el.type === "checkbox") el.checked = !!data[el.dataset.k];
+    else el.value = data[el.dataset.k];
+  });
+}
+function save(silent){
+  localStorage.setItem(KEY, JSON.stringify(collect()));
+  if(!silent){
+    const s = document.getElementById("saved");
+    s.textContent = "✓ сохранено " + new Date().toLocaleTimeString();
+    setTimeout(()=>s.textContent="", 2500);
+  }
+}
+function clearAll(){
+  if(!confirm("Очистить все ответы? Это действие необратимо.")) return;
+  localStorage.removeItem(KEY);
+  fields.forEach(el=>{ el.type==="checkbox" ? el.checked=false : el.value=""; });
+  document.getElementById("saved").textContent = "очищено";
+  setTimeout(()=>document.getElementById("saved").textContent="", 2000);
+}
+function download(){
+  const d = collect();
+  let out = "АНКЕТКА\n";
+  out += "Имя: " + (d.name||"—") + "\nДата: " + (d.date||"—") + "\n\n";
+  const titles = {
+    s:"💪 Сильные стороны", n:"🧩 Потребности от партнёра",
+    g:"🌟 Пожелания", w:"⚠️ Слабые стороны / зоны роста",
+    o:"🌱 Возможности", t:"🔥 Угрозы"
+  };
+  for(const [p,t] of Object.entries(titles)){
+    out += "== " + t + " ==\n";
+    [1,2,3].forEach(i=>{ const v=d[p+i]; if(v) out += "• " + v + "\n"; });
+    out += "\n";
+  }
+  out += "== Чек-лист ==\n";
+  const cl = [
+    ["c4","говорим о страхах и тревогах"],
+    ["c5","совместные ритуалы"],
+    ["c6","правила конфликта"],
+    ["c8","бюджет на поездки и связь"]
+  ];
+  cl.forEach(([k,t])=> out += (d[k] ? "[x] " : "[ ] ") + t + "\n");
+  out += "\n== Правила пары ==\n";
+  const pr = {
+    r1c:"Переписка днём", r1d:"Если занят",
+    r3:"Границы и доверие",
+    r4a:"выясняем сразу", r4b:"Запрещённые фразы", r4c:"Пауза",
+    r6a:"Проверка отношений раз в", r6b:"Кодовая фраза"
+  };
+  for(const [k,t] of Object.entries(pr)){
+    if(d[k]) out += t + ": " + d[k] + "\n";
+  }
+  const blob = new Blob([out], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "anketa-" + (d.name||"answers") + ".txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+try{
+  const raw = localStorage.getItem(KEY);
+  if(raw) apply(JSON.parse(raw));
+}catch(e){}
+let timer;
+fields.forEach(el=>{
+  el.addEventListener("input", ()=>{
+    clearTimeout(timer);
+    timer = setTimeout(()=>save(true), 600);
+  });
+  el.addEventListener("change", ()=>save(true));
+});
+const dateEl = document.querySelector('[data-k="date"]');
+if(dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
